@@ -29,9 +29,19 @@ export const EventVenue = ({ event }: EventVenueProps) => {
           <div className="flex items-start justify-between">
             <h2 className="text-2xl font-semibold">{venue.name}</h2>
             {venue?.url ? (
-              <Button asChild className="bg-black text-white hover:bg-black/90">
-                <a href={venue.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
-                  <ExternalLink className="h-4 w-4" /> See Events
+              <Button
+                asChild
+                variant="outline"
+                className="bg-white text-black border-border hover:bg-gray-50"
+              >
+                <a
+                  href={venue.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2"
+                >
+                  <ExternalLink className="h-4 w-4" />
+                  <span>See Events</span>
                 </a>
               </Button>
             ) : null}

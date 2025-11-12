@@ -282,18 +282,18 @@ export const SearchForm = ({ onSearch, isLoading, initialValues }: SearchFormPro
               name="location"
               render={({ field }) => (
                 <FormItem>
-                  <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center justify-between gap-2">
                     <FormLabel htmlFor="location" className="font-semibold text-sm m-0">
                       <span className={errors.location ? "text-red-500" : "text-black"}>
                         Location
                       </span>
                       <span className="text-red-500 ml-1">*</span>
                     </FormLabel>
-                    <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                      <span id="auto-detect-label">Auto-detect Location</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">Auto-detect</span>
                       <Switch
                         id="autoDetect"
-                        aria-labelledby="auto-detect-label"
+                        aria-label="Auto-detect location"
                         checked={autoDetect}
                         onCheckedChange={(checked) => {
                           form.setValue("autoDetect", checked);

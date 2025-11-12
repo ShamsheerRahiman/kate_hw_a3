@@ -29,10 +29,7 @@ const Favorites = () => {
       
       {favorites.length === 0 ? (
         <div className="text-center py-12">
-          <p className="text-xl font-semibold mb-2">No favorite events yet.</p>
-          <p className="text-muted-foreground">
-            Add events to your favorites by clicking the heart icon on any event.
-          </p>
+          <p className="text-xl font-semibold text-red-500">No favorite events to show</p>
         </div>
       ) : (
         <EventsGrid 

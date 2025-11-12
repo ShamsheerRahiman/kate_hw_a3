@@ -92,14 +92,14 @@ const EventDetail = () => {
       </button>
 
       {/* --- HEADER --- */}
-      <div className="flex flex-col md:flex-row md:items-start md:justify-between mb-8 gap-4">
+      <div className="flex items-start justify-between gap-4 mb-8">
         {/* Event Title */}
-        <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-black">
+        <h1 className="flex-1 min-w-0 text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-black leading-tight">
           {event.name}
         </h1>
 
         {/* Top Right Buttons */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-shrink-0">
           {/* Buy Tickets Button */}
           {event.url && (
             <Button

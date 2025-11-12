@@ -10,9 +10,15 @@ interface EventCardProps {
   showRemoveButton?: boolean;
 }
 
+const toTitleCase = (value: string) =>
+  value
+    .toLowerCase()
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+
 export const EventCard = ({ event, onClick, showRemoveButton }: EventCardProps) => {
   const imageUrl = event.images?.[0]?.url || "/placeholder.svg";
-  const category = event.classifications?.[0]?.segment?.name || "Event";
+  const rawCategory = event.classifications?.[0]?.segment?.name || "Event";
+  const category = toTitleCase(rawCategory);
   const venue = event._embedded?.venues?.[0]?.name || "Venue TBA";
   
   const dateLabel = formatEventDate(
@@ -21,7 +27,7 @@ export const EventCard = ({ event, onClick, showRemoveButton }: EventCardProps) 
   ) || "Date TBA";
 
   return (
-    <Card 
+    <Card
       className="group flex h-full flex-col overflow-hidden border-none p-0 shadow-lg transition-transform hover:-translate-y-1 hover:shadow-xl cursor-pointer"
       onClick={onClick}
     >
@@ -35,19 +41,19 @@ export const EventCard = ({ event, onClick, showRemoveButton }: EventCardProps) 
         
         {/* Category badge - top left */}
         <div className="absolute left-3 top-3">
-          <Badge 
-            variant="secondary" 
-            className="bg-white/90 text-xs font-semibold uppercase text-foreground"
+          <Badge
+            variant="secondary"
+            className="bg-white text-xs font-semibold text-foreground shadow-sm"
           >
             {category}
           </Badge>
         </div>
-        
+
         {/* Date/Time badge - top right */}
         <div className="absolute right-3 top-3">
-          <Badge 
-            variant="secondary" 
-            className="bg-black/80 text-xs font-semibold text-white"
+          <Badge
+            variant="secondary"
+            className="bg-white text-xs font-semibold text-foreground shadow-sm"
           >
             {dateLabel}
           </Badge>
@@ -55,20 +61,18 @@ export const EventCard = ({ event, onClick, showRemoveButton }: EventCardProps) 
       </div>
 
       {/* Content section */}
-      <div className="flex flex-1 flex-col gap-3 bg-white p-4">
-        <div className="space-y-1">
+      <div className="flex items-start justify-between bg-white p-4">
+        <div className="min-w-0 flex-1">
           <h3 className="text-lg font-semibold leading-tight text-gray-900">
             {event.name}
           </h3>
-          <p className="text-sm text-muted-foreground truncate">
+          <p className="mt-1 text-sm text-muted-foreground truncate">
             {venue}
           </p>
         </div>
-        
-        {/* Favorite button */}
-        <div 
-          onClick={(e) => e.stopPropagation()} 
-          className="mt-auto flex justify-end"
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="ml-3 flex-shrink-0"
         >
           <FavoriteButton eventId={event.id} eventName={event.name} />
         </div>

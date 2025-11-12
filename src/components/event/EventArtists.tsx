@@ -97,33 +97,39 @@ export const EventArtists = ({ event }: EventArtistsProps) => {
   return (
     <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
       <div className="space-y-8">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-8">
+        <div className="flex flex-col gap-4 [@media(min-width:430px)]:flex-row [@media(min-width:430px)]:items-start lg:gap-8">
           {artistData.images?.[0]?.url ? (
             <img
               src={artistData.images[0].url}
               alt={artistData.name}
-              className="h-40 w-40 rounded-full object-cover"
+              className="h-40 w-40 flex-shrink-0 object-cover"
             />
           ) : null}
-          <div className="space-y-2">
-            <h2 className="text-2xl font-semibold">{artistData.name}</h2>
-            {artistData.followers?.total ? (
-              <p className="text-muted-foreground">
-                Followers: {formatNumberWithCommas(artistData.followers.total)}
-              </p>
-            ) : null}
-            {typeof artistData.popularity === 'number' ? (
-              <p className="text-muted-foreground">Popularity: {artistData.popularity}</p>
-            ) : null}
+          <div className="flex-1 min-w-0 space-y-2">
+            <h2 className="text-xl font-semibold sm:text-2xl">{artistData.name}</h2>
+            <div className="space-y-1 text-sm text-muted-foreground sm:text-base">
+              <div className="flex items-center gap-x-6">
+                {artistData.followers?.total ? (
+                  <p><span className="font-semibold">Followers:</span> {formatNumberWithCommas(artistData.followers.total)}</p>
+                ) : null}
+                {typeof artistData.popularity === 'number' ? (
+                  <p><span className="font-semibold">Popularity:</span> {artistData.popularity}%</p>
+                ) : null}
+              </div>
+              {artistData.genres?.length ? (
+                <p><span className="font-semibold">Genres:</span> {artistData.genres.join(', ')}</p>
+              ) : null}
+            </div>
             {artistData.external_urls?.spotify ? (
               <Button asChild className="bg-black text-white hover:bg-black/90">
                 <a
                   href={artistData.external_urls.spotify}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2"
+                  className="inline-flex items-center gap-2"
                 >
-                  <ExternalLink className="h-4 w-4" /> Open in Spotify
+                  <span>Open in Spotify</span>
+                  <ExternalLink className="h-4 w-4" />
                 </a>
               </Button>
             ) : null}
@@ -132,7 +138,7 @@ export const EventArtists = ({ event }: EventArtistsProps) => {
         <div className="space-y-4">
           <h3 className="text-xl font-semibold">Albums</h3>
           {albums.length ? (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 grid-cols-1 [@media(min-width:430px)]:grid-cols-2 lg:grid-cols-3">
               {albums.map((album) => (
                 <a
                   key={album.id}
