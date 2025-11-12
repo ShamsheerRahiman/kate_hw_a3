@@ -1,33 +1,10 @@
-import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { EventsGrid } from "@/components/search/EventsGrid";
-import { Event } from "@/types/event";
-
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3001";
+import { useFavorites } from "@/context/FavoritesContext";
 
 const Favorites = () => {
   const navigate = useNavigate();
-  const [favorites, setFavorites] = useState<Event[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    loadFavorites();
-  }, []);
-
-  const loadFavorites = async () => {
-    try {
-      const response = await fetch(`${API_URL}/api/favorites`);
-      
-      if (response.ok) {
-        const data = await response.json();
-        setFavorites(data.favorites || []);
-      }
-    } catch (error) {
-      console.error("Failed to load favorites:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const { favorites, isLoading } = useFavorites();
 
   const handleEventClick = (eventId: string) => {
     navigate(`/event/${eventId}`, {

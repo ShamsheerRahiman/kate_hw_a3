@@ -1,4 +1,4 @@
-runtime: nodejs18
+runtime: nodejs20
 
 # Environment variables (you should set these in Google Cloud Console instead for security)
 env_variables:

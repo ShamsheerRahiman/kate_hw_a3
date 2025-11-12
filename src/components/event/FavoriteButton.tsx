@@ -1,136 +1,48 @@
-import { useState, useEffect } from "react";
-import { Heart } from "lucide-react";
-import { toast } from "sonner";
-
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3001";
+import * as React from 'react';
+import { Heart } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useFavorites } from '@/context/FavoritesContext';
 
 interface FavoriteButtonProps {
   eventId: string;
   eventName?: string;
+  size?: 'sm' | 'md';
+  className?: string;
 }
 
-// Create a global favorites state that can be shared across components
-let globalFavorites = new Set<string>();
-const favoriteCallbacks = new Set<() => void>();
+export const FavoriteButton = ({ eventId, eventName = "", size = 'md', className }: FavoriteButtonProps) => {
+  const { addFavorite, removeFavorite, isFavorite } = useFavorites();
+  const favorited = isFavorite(eventId);
+  const [isProcessing, setIsProcessing] = React.useState(false);
 
-export const FavoriteButton = ({ eventId, eventName = "" }: FavoriteButtonProps) => {
-  const [isFavorite, setIsFavorite] = useState(false);
-
-  useEffect(() => {
-    // Load favorites on mount
-    loadFavorites();
-    
-    // Register callback for updates from other components
-    const updateFavorite = () => {
-      setIsFavorite(globalFavorites.has(eventId));
-    };
-    favoriteCallbacks.add(updateFavorite);
-    
-    return () => {
-      favoriteCallbacks.delete(updateFavorite);
-    };
-  }, [eventId]);
-
-  const loadFavorites = async () => {
-    try {
-      const response = await fetch(`${API_URL}/api/favorites`);
-      if (response.ok) {
-        const data = await response.json();
-        globalFavorites = new Set(data.favorites.map((f: any) => f.id));
-        setIsFavorite(globalFavorites.has(eventId));
-      }
-    } catch (error) {
-      console.error("Failed to load favorites:", error);
-    }
-  };
-
-  const notifyAll = () => {
-    favoriteCallbacks.forEach(cb => cb());
-  };
-
-  const toggleFavorite = async (e: React.MouseEvent) => {
-    e.preventDefault();
+  const handleClick = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
-    
-    const wasFavorite = isFavorite;
-    
+    e.preventDefault();
+    if (isProcessing) return;
+    setIsProcessing(true);
     try {
-      if (isFavorite) {
-        // Remove from favorites
-        const response = await fetch(`${API_URL}/api/favorites/${eventId}`, {
-          method: "DELETE",
-        });
-
-        if (response.ok) {
-          globalFavorites.delete(eventId);
-          notifyAll();
-          
-          toast.info(`${eventName || "Event"} removed from favorites!`, {
-            description: "You can view it in the Favorites page.",
-            action: {
-              label: "Undo",
-              onClick: async () => {
-                // Re-add the event
-                const addResponse = await fetch(`${API_URL}/api/favorites`, {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ eventId, eventName }),
-                });
-                
-                if (addResponse.ok) {
-                  globalFavorites.add(eventId);
-                  notifyAll();
-                  toast.success(`${eventName || "Event"} re-added to favorites!`, {
-                    description: "You can view it in the Favorites page.",
-                  });
-                }
-              },
-            },
-          });
-        }
+      if (favorited) {
+        await removeFavorite(eventId);
       } else {
-        // Add to favorites
-        const response = await fetch(`${API_URL}/api/favorites`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ eventId, eventName }),
-        });
-
-        if (response.ok) {
-          globalFavorites.add(eventId);
-          notifyAll();
-          
-          toast.success(`${eventName || "Event"} added to favorites!`, {
-            description: "You can view it in the Favorites page.",
-          });
-        }
+        await addFavorite({ eventId, name: eventName });
       }
-    } catch (error) {
-      console.error("Failed to toggle favorite:", error);
-      toast.error("Failed to update favorites. Please try again.");
-      // Revert state on error
-      if (wasFavorite) {
-        globalFavorites.add(eventId);
-      } else {
-        globalFavorites.delete(eventId);
-      }
-      notifyAll();
+    } finally {
+      setIsProcessing(false);
     }
   };
 
   return (
-    <button
-      onClick={toggleFavorite}
-      className="p-2 rounded-full hover:bg-gray-100 transition-colors"
-      aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
+    <Button
+      type="button"
+      variant="ghost"
+      size={size === 'sm' ? 'sm' : 'icon'}
+      className={className}
+      aria-pressed={favorited}
+      aria-label={favorited ? 'Remove from favorites' : 'Add to favorites'}
+      onClick={handleClick}
+      disabled={isProcessing}
     >
-      <Heart 
-        className={`h-5 w-5 transition-colors ${
-          isFavorite 
-            ? "fill-red-500 stroke-red-500" 
-            : "stroke-gray-600 hover:stroke-red-500"
-        }`}
-      />
-    </button>
+      <Heart className={`h-5 w-5 ${favorited ? 'fill-red-500 text-red-500' : 'text-muted-foreground'}`} />
+    </Button>
   );
 };

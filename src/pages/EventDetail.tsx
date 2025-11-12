@@ -100,11 +100,6 @@ const EventDetail = () => {
 
         {/* Top Right Buttons */}
         <div className="flex items-center gap-3">
-          {/* Favorite Button (square outline) */}
-          <div className="flex items-center justify-center w-[42px] h-[42px] border border-black rounded-md hover:bg-gray-50 transition-colors">
-            <FavoriteButton eventId={event.id} eventName={event.name} />
-          </div>
-          
           {/* Buy Tickets Button */}
           {event.url && (
             <Button
@@ -115,6 +110,11 @@ const EventDetail = () => {
               <ExternalLink className="w-4 h-4" />
             </Button>
           )}
+          
+          {/* Favorite Button (square outline) */}
+          <div className="flex items-center justify-center w-[42px] h-[42px] border border-black rounded-md hover:bg-gray-50 transition-colors">
+            <FavoriteButton eventId={event.id} eventName={event.name} />
+          </div>
         </div>
       </div>
 

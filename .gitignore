@@ -18,8 +18,7 @@ bun.lockb
 .env.development.local
 .env.test.local
 .env.production.local
-backend/.env
-backend/.env.local
+backend/.envv.local
 
 # Logs
 npm-debug.log*
@@ -47,3 +46,4 @@ lerna-debug.log*
 # OS
 Thumbs.db
 /ONLY_REF_DO_NOT_EDIT_asgn3
+/_ONLY_REF_

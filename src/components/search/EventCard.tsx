@@ -2,7 +2,7 @@ import { Event } from "@/types/event";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { FavoriteButton } from "@/components/event/FavoriteButton";
-import { format } from "date-fns";
+import { formatEventDate } from "@/lib/utils";
 
 interface EventCardProps {
   event: Event;
@@ -15,23 +15,10 @@ export const EventCard = ({ event, onClick, showRemoveButton }: EventCardProps) 
   const category = event.classifications?.[0]?.segment?.name || "Event";
   const venue = event._embedded?.venues?.[0]?.name || "Venue TBA";
   
-  const formatDateTime = () => {
-    if (!event.dates?.start?.localDate) return "Date TBA";
-    
-    try {
-      const date = new Date(event.dates.start.localDate);
-      const time = event.dates.start.localTime;
-      
-      if (time) {
-        const [hours, minutes] = time.split(':');
-        date.setHours(parseInt(hours), parseInt(minutes));
-        return format(date, "MMM d, yyyy h:mm a");
-      }
-      return format(date, "MMM d, yyyy");
-    } catch (error) {
-      return "Date TBA";
-    }
-  };
+  const dateLabel = formatEventDate(
+    event.dates?.start?.localDate,
+    event.dates?.start?.localTime
+  ) || "Date TBA";
 
   return (
     <Card 
@@ -62,7 +49,7 @@ export const EventCard = ({ event, onClick, showRemoveButton }: EventCardProps) 
             variant="secondary" 
             className="bg-black/80 text-xs font-semibold text-white"
           >
-            {formatDateTime()}
+            {dateLabel}
           </Badge>
         </div>
       </div>

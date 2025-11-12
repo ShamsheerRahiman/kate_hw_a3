@@ -101,7 +101,6 @@ export const SearchForm = ({ onSearch, isLoading, initialValues }: SearchFormPro
   useEffect(() => {
     if (autoDetect) {
       form.clearErrors("location");
-      form.setValue("location", "");
       detectLocation();
     } else {
       setDetectedCoords(null);
@@ -118,7 +117,24 @@ export const SearchForm = ({ onSearch, isLoading, initialValues }: SearchFormPro
         const [lat, lng] = data.loc.split(",");
         const coords = { lat: parseFloat(lat), lng: parseFloat(lng) };
         setDetectedCoords(coords);
-        form.setValue("location", "");
+        
+        // Reverse geocode to get city name
+        try {
+          const reverseGeoResponse = await fetch(
+            `${API_URL}/api/reverse-geocode?lat=${lat}&lng=${lng}`
+          );
+          const reverseGeoData = await reverseGeoResponse.json();
+          
+          if (reverseGeoData.success && reverseGeoData.city) {
+            form.setValue("location", reverseGeoData.city);
+          } else {
+            form.setValue("location", "");
+          }
+        } catch (reverseError) {
+          console.error("Failed to reverse geocode:", reverseError);
+          form.setValue("location", "");
+        }
+        
         return coords;
       }
     } catch (error) {
@@ -133,33 +149,30 @@ export const SearchForm = ({ onSearch, isLoading, initialValues }: SearchFormPro
 
   const geocodeLocation = async (address: string) => {
     try {
-      // Use backend proxy for geocoding if needed, or call Google Geocoding API directly
-      // For now, using a simpler approach with IPinfo or backend
-      // This is a placeholder - you might want to add a backend endpoint for this
+      // Use backend geocoding endpoint to keep API key secure
       const response = await fetch(
-        `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(
-          address
-        )}&key=YOUR_GOOGLE_MAPS_API_KEY`
+        `${API_URL}/api/geocode?address=${encodeURIComponent(address)}`
       );
       const data = await response.json();
 
-      if (data.results && data.results[0]) {
-        const { lat, lng } = data.results[0].geometry.location;
-        return { lat, lng };
+      if (data.success && data.lat && data.lng) {
+        return { lat: data.lat, lng: data.lng };
       }
       
-      // Fallback: try to use backend or default coordinates
-      toast.error("Could not geocode location. Using default coordinates.");
+      // Fallback to default coordinates
+      console.warn("Could not geocode location, using default coordinates");
+      toast.error("Could not find location. Using default coordinates (Los Angeles).");
       return { lat: 34.0522, lng: -118.2437 }; // Los Angeles default
     } catch (error) {
       console.error("Geocoding error:", error);
-      toast.error("Failed to geocode location. Using default coordinates.");
+      toast.error("Failed to geocode location. Using default coordinates (Los Angeles).");
       return { lat: 34.0522, lng: -118.2437 };
     }
   };
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     let coords;
+    let locationName = values.location;
     
     if (values.autoDetect) {
       if (detectedCoords) {
@@ -167,6 +180,8 @@ export const SearchForm = ({ onSearch, isLoading, initialValues }: SearchFormPro
       } else {
         coords = await detectLocation();
       }
+      // Use the location from the form field (which was set by reverse geocoding)
+      locationName = form.getValues("location") || locationName;
     } else {
       coords = await geocodeLocation(values.location!);
     }
@@ -178,7 +193,7 @@ export const SearchForm = ({ onSearch, isLoading, initialValues }: SearchFormPro
         distance: values.distance,
         lat: coords.lat,
         lng: coords.lng,
-        location: values.location || "",
+        location: locationName,
         autoDetect: values.autoDetect,
       });
     }
@@ -218,7 +233,7 @@ export const SearchForm = ({ onSearch, isLoading, initialValues }: SearchFormPro
                       className={errors.keyword ? "border-red-500" : "border-gray-300"}
                     />
                   </FormControl>
-                  <div className="h-5 mt-1 invisible">
+                  <div className={cn("h-5 mt-1", !errors.keyword && "invisible")}>
                     <FormMessage className="text-red-500 text-xs" />
                   </div>
                 </FormItem>
@@ -254,7 +269,7 @@ export const SearchForm = ({ onSearch, isLoading, initialValues }: SearchFormPro
                       <SelectItem value="Miscellaneous">Miscellaneous</SelectItem>
                     </SelectContent>
                   </Select>
-                  <div className="h-5 mt-1 invisible">
+                  <div className={cn("h-5 mt-1", !errors.category && "invisible")}>
                     <FormMessage className="text-red-500 text-xs" />
                   </div>
                 </FormItem>

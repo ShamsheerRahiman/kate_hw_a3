@@ -1,8 +1,8 @@
 import { Event } from "@/types/event";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CalendarDays, MapPin, Users, Facebook, Twitter } from "lucide-react";
-import { formatTimeWithAMPM, formatNumberWithCommas } from "@/lib/utils";
+import { Facebook, Twitter } from "lucide-react";
+import { formatNumberWithCommas, formatEventDate } from "@/lib/utils";
 
 interface EventInfoProps {
   event: Event;
@@ -54,33 +54,33 @@ export const EventInfo = ({ event }: EventInfoProps) => {
       <div className="grid gap-6 lg:grid-cols-[2fr,1fr]">
         <div className="space-y-4">
           {start?.localDate || start?.localTime ? (
-            <div className="flex items-center gap-3 text-sm">
-              <CalendarDays className="h-5 w-5 text-muted-foreground" />
-              <span>{[start?.localDate, formatTimeWithAMPM(start?.localTime)].filter(Boolean).join(' ')}</span>
+            <div className="text-sm">
+              <p className="font-semibold text-muted-foreground">Date</p>
+              <p>{formatEventDate(start?.localDate, start?.localTime)}</p>
             </div>
           ) : null}
           {artistNames ? (
-            <div className="flex items-center gap-3 text-sm">
-              <Users className="h-5 w-5 text-muted-foreground" />
-              <span>{artistNames}</span>
+            <div className="text-sm">
+              <p className="font-semibold text-muted-foreground">Artist/Team</p>
+              <p>{artistNames}</p>
             </div>
           ) : null}
           {venue?.name ? (
-            <div className="flex items-center gap-3 text-sm">
-              <MapPin className="h-5 w-5 text-muted-foreground" />
-              <span>{venue.name}</span>
+            <div className="text-sm">
+              <p className="font-semibold text-muted-foreground">Venue</p>
+              <p>{venue.name}</p>
             </div>
           ) : null}
           {genreLabel ? (
             <div className="text-sm">
-              <p className="font-semibold">Genres</p>
-              <p className="text-muted-foreground">{genreLabel}</p>
+              <p className="font-semibold text-muted-foreground">Genres</p>
+              <p>{genreLabel}</p>
             </div>
           ) : null}
           {event.priceRanges?.length ? (
             <div className="text-sm">
-              <p className="font-semibold">Price Ranges</p>
-              <ul className="mt-1 space-y-1 text-muted-foreground">
+              <p className="font-semibold text-muted-foreground">Price Ranges</p>
+              <ul className="mt-1 space-y-1">
                 {event.priceRanges.map((range, index) => (
                   <li key={`${range.type}-${index}`}>
                     {range.type ? `${range.type}: ` : ''}
@@ -90,22 +90,32 @@ export const EventInfo = ({ event }: EventInfoProps) => {
               </ul>
             </div>
           ) : null}
-          {getStatusBadge(event.dates?.status?.code ?? undefined)}
-          <div className="flex gap-3">
-            {facebookShareUrl ? (
-              <Button asChild variant="outline" size="icon">
-                <a href={facebookShareUrl} target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook">
-                  <Facebook className="h-5 w-5" />
-                </a>
-              </Button>
-            ) : null}
-            {twitterShareUrl ? (
-              <Button asChild variant="outline" size="icon">
-                <a href={twitterShareUrl} target="_blank" rel="noopener noreferrer" aria-label="Share on Twitter">
-                  <Twitter className="h-5 w-5" />
-                </a>
-              </Button>
-            ) : null}
+          {getStatusBadge(event.dates?.status?.code ?? undefined) ? (
+            <div className="text-sm">
+              <p className="font-semibold text-muted-foreground">Ticket Status</p>
+              <div className="mt-1">
+                {getStatusBadge(event.dates?.status?.code ?? undefined)}
+              </div>
+            </div>
+          ) : null}
+          <div>
+            <p className="text-sm font-semibold text-muted-foreground mb-2">Share</p>
+            <div className="flex gap-3">
+              {facebookShareUrl ? (
+                <Button asChild variant="outline" size="icon">
+                  <a href={facebookShareUrl} target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook">
+                    <Facebook className="h-5 w-5" />
+                  </a>
+                </Button>
+              ) : null}
+              {twitterShareUrl ? (
+                <Button asChild variant="outline" size="icon">
+                  <a href={twitterShareUrl} target="_blank" rel="noopener noreferrer" aria-label="Share on Twitter">
+                    <Twitter className="h-5 w-5" />
+                  </a>
+                </Button>
+              ) : null}
+            </div>
           </div>
         </div>
         {event.seatmap?.staticUrl ? (
